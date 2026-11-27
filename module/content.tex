@@ -1,0 +1,98 @@
+\NewDocumentCommand\jhunbackchapter{m}{%
+  \chapter*{#1}%
+  \addcontentsline{toc}{chapter}{#1}%
+}
+\NewDocumentCommand\jhunachievement{m}{\par\noindent\hspace*{\parindent}\textbf{#1}\par\nobreak}
+\NewDocumentCommand\jhunachievementssep{}{\par\addvspace{20bp}}
+
+% 图、表、公式均按章编号。切换到附录后自然使用 A-1、B-1 等。
+\renewcommand*\thefigure{\thechapter-\arabic{figure}}
+\renewcommand*\thetable{\thechapter-\arabic{table}}
+\renewcommand*\theequation{\thechapter-\arabic{equation}}
+\newcommand*\jhun@equationtag[2]{\maketag@@@{#1（\ignorespaces#2\unskip\@@italiccorr）}}
+\renewcommand*\tagform@[1]{\jhun@equationtag{\normalfont}{#1}}
+\DeclareCaptionFont{jhun}{\normalfont\kaishu\jhun@size{10.5}{15.6}}
+\DeclareCaptionFont{jhunsub}{\normalfont\songti\jhun@size{10.5}{15.6}}
+\DeclareCaptionLabelSeparator{jhunspace}{\enspace}
+\captionsetup{
+  font=jhun,labelfont=jhun,textfont=jhun,
+  labelsep=jhunspace,justification=centering,singlelinecheck=false
+}
+\captionsetup[figure]{position=bottom,skip=0bp}
+\captionsetup[table]{position=top,skip=0bp}
+\captionsetup[longtable]{position=top,skip=0bp}
+\captionsetup[subfigure]{font=jhunsub,labelformat=parens,labelsep=jhunspace,skip=0bp}
+\newcommand*\jhuntablefont{\normalfont\songti\jhun@size{10.5}{13.6}}
+\renewcommand*\tabularxcolumn[1]{m{#1}}
+\newcolumntype{Y}{>{\centering\arraybackslash}X}
+\setlength\heavyrulewidth{1.5bp}
+\setlength\lightrulewidth{0.75bp}
+\setlength\aboverulesep{0.4bp}
+\setlength\belowrulesep{0.4bp}
+\setlength\textfloatsep{20bp}
+\setlength\intextsep{20bp}
+\setlength\floatsep{20bp}
+\NewDocumentCommand\jhunnote{m}{%
+  \par\nobreak
+  {\normalfont\kaishu\jhun@size{10.5}{15.6}%
+    \renewcommand*\eqref[1]{%
+      \textup{\jhun@equationtag{\kaishu\jhun@noteRefLatin}{\ref{##1}}}}%
+    \noindent\hspace*{21bp}附注：#1\par}%
+  \vspace{15.6bp}%
+}
+
+% 文末用中文宋体和 Times New Roman。序号方括号，续行悬挂 2 字。
+\defbibheading{bibliography}[\bibname]{\jhunbackchapter{#1}}
+\renewcommand*\bibfont{\normalfont\songti\normalsize}
+\setlength\bibitemsep{0pt}
+\setlength\bibparsep{0pt}
+\defbibenvironment{bibliography}
+  {\list{\printtext[labelnumberwidth]{\printfield{labelprefix}\printfield{labelnumber}}}
+    {\setlength\labelwidth{\labelnumberwidth}%
+     \setlength\labelsep{3bp}%
+     \setlength\leftmargin{24bp}%
+     \setlength\itemindent{\dimexpr\labelwidth+\labelsep-\leftmargin\relax}%
+     \setlength\itemsep{\bibitemsep}%
+     \setlength\parsep{\bibparsep}}%
+   \renewcommand*\makelabel[1]{##1\hfil}}
+  {\endlist}
+  {\item}
+
+% 校方的在线文献样例把出版项和发布日期放在引用日期之前。
+\newbibmacro*{jhun:online-publication}{%
+  \printlist{location}%
+  \setunit*{\addcolon\addspace}%
+  \iflistundef{publisher}
+    {\iflistundef{organization}{\printlist{institution}}{\printlist{organization}}}
+    {\printlist{publisher}}%
+  \setunit*{\addcomma\addspace}%
+  \iffieldundef{day}{\usebibmacro{date}}{\usebibmacro{newsdate}}%
+  \iffieldundef{eventyear}
+    {}
+    {\setunit*{\addspace}\usebibmacro{modifydate}}%
+}
+\DeclareBibliographyDriver{online}{%
+  \usebibmacro{bibindex}%
+  \usebibmacro{begentry}%
+  \usebibmacro{author/editor+others/translator+others}%
+  \ifnameundef{namea}{}{\setunit{\labelnamepunct}\newblock}%
+  \usebibmacro{title}%
+  \newunit\newblock
+  \printfield{version}%
+  \newunit\newblock
+  \usebibmacro{jhun:online-publication}%
+  \usebibmacro{url+urldate}%
+  \newunit\newblock
+  \iftoggle{bbx:doi}{\printfield{doi}}{}%
+  \newunit\newblock
+  \iftoggle{bbx:eprint}{\usebibmacro{eprint}}{}%
+  \newunit\newblock
+  \usebibmacro{addendum+pubstate}%
+  \setunit{\bibpagerefpunct}\newblock
+  \usebibmacro{pageref}%
+  \newunit\newblock
+  \iftoggle{bbx:related}{\usebibmacro{related:init}\usebibmacro{related}}{}%
+  \usebibmacro{annotation}%
+  \usebibmacro{finentry}%
+}
+

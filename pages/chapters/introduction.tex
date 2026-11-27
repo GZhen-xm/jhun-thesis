@@ -1,0 +1,99 @@
+% !TeX root = ../../main.tex
+\chapter{绪论}
+
+正文采用中文小四号宋体，英文小四号 Times New Roman，标准字间距，章节名及正文的固定值行距为 20 磅。
+
+第一章一般为绪论，应包括研究的目的和意义，问题的提出，选题的背景，文献综述，研究方法，论文结构安排等。
+
+\section{研究背景与意义}
+在此说明开展本研究的背景，以及拟解决的问题在理论或应用中的意义。
+
+\section{国内外研究现状}
+在此归纳相关研究进展。示例文献按正文首次引用的顺序编号\cite{library-journal,yuan2001}。
+
+\subsection{相关研究方法}
+在此介绍已有方法的基本思路和适用条件\cite{liu1979}。
+
+\section{研究内容与论文结构}
+论文的组织结构和研究思路可用图~\ref{fig:structure} 表示。
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=286bp]{figures/example-structure.pdf}
+  \caption{论文的组织结构及研究思路（配图内容仅为示例）}
+  \label{fig:structure}
+\end{figure}
+
+% 本章的两处 \clearpage 用来对照 Word 样例的第 1 至第 3 页。
+% 替换成自己的正文后可删去这两处手动分页。
+\clearpage
+
+\begin{figure}[!htbp]
+  \centering
+  \begin{subfigure}[b]{.35\textwidth}
+    \centering
+    \includegraphics[width=.95\linewidth]{figures/example-loop-a.pdf}
+    \caption{}
+    \label{fig:loop-a}
+  \end{subfigure}\hspace{.10\textwidth}%
+  \begin{subfigure}[b]{.35\textwidth}
+    \centering
+    \includegraphics[width=.95\linewidth]{figures/example-loop-b.pdf}
+    \caption{}
+    \label{fig:loop-b}
+  \end{subfigure}
+  \caption{破圈连接后形成的回路（配图内容仅为示例）}
+  \label{fig:loops}
+\end{figure}
+
+表~\ref{tab:train} 演示三线表。正文中也可单独引用子图，例如图~\ref{fig:loops}\subref{fig:loop-a}。
+
+\begin{table}[!htbp]
+  \centering
+  \caption{列车到发时刻及人工经验编制的到发线运用计划（附表内容仅为示例）}
+  \label{tab:train}
+  \jhuntablefont
+  \begin{tabularx}{.95\textwidth}{
+    >{\centering\arraybackslash}m{23bp}
+    >{\centering\arraybackslash}m{43bp}
+    >{\centering\arraybackslash}m{42bp}
+    Y Y
+    >{\centering\arraybackslash}m{46bp}
+    >{\centering\arraybackslash}m{47bp}}
+    \toprule
+    序号 & 列车车次 & \shortstack{计划占用\\到发线} & 占用开始时刻 & 占用结束时刻 & 列车种类 & 到发类型 \\
+    \midrule
+    1 & X & X & X & X & X & X \\
+    2 &   &   &   &   &   &   \\
+    3 &   &   &   &   &   &   \\
+    4 &   &   &   &   &   &   \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{公式示例}
+用矩阵 \(C=(c_{ij})\) 表示列车 \(J_i\) 占用到发线 \(M_j\) 的权矩阵，其元素 \(c_{ij}\) 的取值如下。
+
+\begin{subequations}\label{eq:cost}
+  \renewcommand{\theequation}{\theparentequation-\alph{equation}}
+  \begin{align}
+    c_{ij}&=0 &&\text{符合固定使用方案} \\
+    c_{ij}&=1 &&\text{可使用到发线，但不符合固定使用方案} \\
+    c_{ij}&=2 &&\text{使用正线或机车走行线} \\
+    c_{ij}&=M &&\text{不能使用该到发线}\label{eq:cost-max}
+  \end{align}
+\end{subequations}
+\jhunnote{式\eqref{eq:cost-max}中，\(M\) 为给定的充分大的正数。}
+
+\clearpage
+
+\begin{equation}
+  \min z_1=\sum_{j=1}^{m}\sum_{i=1}^{n} c_{ij}\varepsilon_{ij}.
+  \label{eq:objective}
+\end{equation}
+
+式\eqref{eq:objective}为独立公式示例。
+
+\section{本章小结}
+在此概括本章内容，并衔接后续章节。
+

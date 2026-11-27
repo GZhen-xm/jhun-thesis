@@ -1,0 +1,168 @@
+% A4 扉页的可填写字段由 setup.tex 提供。
+\ExplSyntaxOn
+\tl_new:N \g_jhun_degree_key_tl
+\tl_new:N \g_jhun_degree_type_tl
+\keys_define:nn { jhun }
+  {
+    degree .choices:nn = { master, doctor }
+      { \tl_gset:NV \g_jhun_degree_key_tl \l_keys_choice_tl },
+    degree .initial:n = master,
+    degree-type .choices:nn = { blank, academic, professional }
+      { \tl_gset:NV \g_jhun_degree_type_tl \l_keys_choice_tl },
+    degree-type .initial:n = blank,
+    title-cn .tl_gset:N = \g_jhun_title_cn_tl,
+    title-en .tl_gset:N = \g_jhun_title_en_tl,
+    author .tl_gset:N = \g_jhun_author_tl,
+    classification .tl_gset:N = \g_jhun_classification_tl,
+    udc .tl_gset:N = \g_jhun_udc_tl,
+    confidentiality .tl_gset:N = \g_jhun_confidentiality_tl,
+    school-code .tl_gset:N = \g_jhun_school_code_tl,
+    school-code .initial:n = 11072,
+    supervisor .tl_gset:N = \g_jhun_supervisor_tl,
+    supervisor-title .tl_gset:N = \g_jhun_supervisor_title_tl,
+    co-supervisor .tl_gset:N = \g_jhun_co_supervisor_tl,
+    co-supervisor-title .tl_gset:N = \g_jhun_co_supervisor_title_tl,
+    discipline .tl_gset:N = \g_jhun_discipline_tl,
+    direction .tl_gset:N = \g_jhun_direction_tl,
+    submission-date .tl_gset:N = \g_jhun_submission_date_tl,
+    defense-date .tl_gset:N = \g_jhun_defense_date_tl,
+    committee-chair .tl_gset:N = \g_jhun_chair_tl,
+    resolution .tl_gset:N = \g_jhun_resolution_tl,
+  }
+\NewDocumentCommand \jhunsetup { m } { \keys_set:nn { jhun } {#1} }
+\cs_new:Npn \jhun@degree
+  { \tl_if_eq:NnTF \g_jhun_degree_key_tl {doctor} {博士} {硕士} }
+\cs_new:Npn \jhun@titleasset
+  { assets/covers/title-\g_jhun_degree_key_tl-\g_jhun_degree_type_tl.pdf }
+\cs_new:Npn \jhun@titlecn { \tl_use:N \g_jhun_title_cn_tl }
+\cs_new:Npn \jhun@titleen { \tl_use:N \g_jhun_title_en_tl }
+\cs_new:Npn \jhun@author { \tl_use:N \g_jhun_author_tl }
+\cs_new:Npn \jhun@classification { \tl_use:N \g_jhun_classification_tl }
+\cs_new:Npn \jhun@udc { \tl_use:N \g_jhun_udc_tl }
+\cs_new:Npn \jhun@confidentiality { \tl_use:N \g_jhun_confidentiality_tl }
+\cs_new:Npn \jhun@schoolcode { \tl_use:N \g_jhun_school_code_tl }
+\cs_new:Npn \jhun@supervisor { \tl_use:N \g_jhun_supervisor_tl }
+\cs_new:Npn \jhun@cosupervisor { \tl_use:N \g_jhun_co_supervisor_tl }
+\cs_new:Npn \jhun@supervisors
+  {
+    \jhun@supervisor
+    \tl_if_blank:VF \g_jhun_supervisor_title_tl
+      { \hspace{.5em}\g_jhun_supervisor_title_tl }
+    \tl_if_blank:VF \g_jhun_co_supervisor_tl
+      {
+        \hspace{1em}\jhun@cosupervisor
+        \tl_if_blank:VF \g_jhun_co_supervisor_title_tl
+          { \hspace{.5em}\g_jhun_co_supervisor_title_tl }
+      }
+  }
+\cs_new:Npn \jhun@discipline { \tl_use:N \g_jhun_discipline_tl }
+\cs_new:Npn \jhun@direction { \tl_use:N \g_jhun_direction_tl }
+\cs_new:Npn \jhun@submissiondate { \tl_use:N \g_jhun_submission_date_tl }
+\cs_new:Npn \jhun@defensedate { \tl_use:N \g_jhun_defense_date_tl }
+\cs_new:Npn \jhun@chair { \tl_use:N \g_jhun_chair_tl }
+\cs_new:Npn \jhun@resolution { \tl_use:N \g_jhun_resolution_tl }
+\cs_new:Npn \jhun@resolutionempty { \tl_if_blank:VTF \g_jhun_resolution_tl }
+\AtBeginDocument{
+  \hypersetup{pdftitle={\jhun@titlecn},pdfauthor={\jhun@author}}
+}
+\ExplSyntaxOff
+
+% 原 Word 的固定元素以 PDF 保留。可填写字段按 Word 的物理坐标放置。
+\newcommand*{\jhun@fixedpage}[2]{%
+  \clearpage
+  \thispagestyle{empty}%
+  \AddToHookNext{shipout/foreground}{%
+    \put(0,0){%
+      \begin{tikzpicture}[overlay,x=1bp,y=-1bp,every node/.style={inner sep=0pt,outer sep=0pt}]
+        \node[anchor=north west] at (0,0) {\includegraphics[page=1]{#1}};%
+        #2%
+      \end{tikzpicture}%
+    }%
+  }%
+  \null\clearpage
+}
+
+\newsavebox{\jhun@coverfield}
+% [b] 将多行中文题目向上排，[t] 将多行英文题目向下排。
+\newcommand*{\jhun@titleblock}[5]{%
+  \sbox{\jhun@coverfield}{\parbox[#1]{#2bp}{%
+    \centering\normalfont\songti\bfseries\jhun@size{#3}{#4}%
+    \xeCJKsetup{PunctStyle=plain,CJKglue={\hskip.12bp}}%
+    #5\par
+  }}%
+  \ifdim\dimexpr\ht\jhun@coverfield+\dp\jhun@coverfield\relax>\dimexpr3bp*#4-4bp\relax
+    \ClassWarning{jhunthesis}{Title or author on the title page takes more than three lines}%
+  \fi
+  \usebox{\jhun@coverfield}%
+}
+\newcommand*{\jhun@centerfield}[4]{%
+  \node[anchor=base] at (#1,#2) {%
+    \normalfont\songti\jhun@size{14.04}{15}%
+    \xeCJKsetup{CJKecglue={}}%
+    \sbox{\jhun@coverfield}{#4}%
+    \ifdim\wd\jhun@coverfield>#3bp\relax
+      \ClassWarning{jhunthesis}{Title-page field at (#1, #2) exceeds its allocated width}%
+    \fi
+    \usebox{\jhun@coverfield}%
+  };%
+}
+\renewcommand*{\maketitle}{%
+  \jhun@fixedpage{\jhun@titleasset}{%
+    \begin{scope}[every node/.append style={anchor=base,font=\normalfont\songti\jhun@size{12}{15}}]
+      \node at (173.30,92.06) {\jhun@classification};
+      \node at (173.30,117.02) {\jhun@udc};
+      \node at (419.30,92.06) {\jhun@confidentiality};
+      \node at (418.87,117.02) {\jhun@schoolcode};
+    \end{scope}
+    \node[anchor=base] at (297.66,392.95)
+      {\jhun@titleblock{b}{447.92}{21.96}{25}{\jhun@titlecn}};
+    \node[anchor=base] at (297.66,425.59)
+      {\jhun@titleblock{t}{447.92}{18}{25}{\jhun@titleen}};
+    \node[anchor=base] at (297.66,500.71)
+      {\jhun@titleblock{t}{447.92}{15.96}{20}{\jhun@author}};
+    \jhun@centerfield{351.07}{588.22}{324}{\jhun@supervisors}
+    \jhun@centerfield{232.13}{613.66}{93}{\jhun@degree}
+    \jhun@centerfield{449.13}{613.66}{133}{\jhun@discipline}
+    \jhun@centerfield{351.07}{639.22}{324}{\jhun@direction}
+    \jhun@centerfield{232.13}{664.66}{98}{\jhun@submissiondate}
+    \jhun@centerfield{449.13}{664.66}{138}{\jhun@defensedate}
+    \jhun@centerfield{351.07}{715.68}{324}{\jhun@chair}
+  }%
+}
+
+\newcommand*{\jhun@blankverso}{\null\thispagestyle{empty}\clearpage}
+\newcommand*{\jhun@decisionpage}{%
+  \jhun@fixedpage{assets/covers/decision.pdf}{%
+    \jhun@resolutionempty{%
+      \node[anchor=north] at (297.65,147)
+        {\normalfont\songti\jhun@size{12}{20}（在此插入答辩委员会决议扫描件）};
+    }{%
+      \node[anchor=north] at (297.65,107.05)
+        {\includegraphics[page=1,width=437.4bp,height=616.3bp,keepaspectratio]{\jhun@resolution}};
+    }%
+  }%
+}
+\NewDocumentCommand{\jhunpreliminaries}{}{%
+  \pagestyle{empty}%
+  \maketitle
+  \jhun@blankverso
+  \jhun@decisionpage
+  \jhun@blankverso
+  \jhun@fixedpage{assets/covers/statements.pdf}{}%
+  \jhun@blankverso
+}
+
+% 摘要正文与关键词分别填写。
+\NewDocumentEnvironment{jhunabstract}{m}{%
+  \chapter*{摘\quad 要}%
+}{%
+  \par\addvspace{36bp}%
+  {\heiti\bfseries 关键词：}#1\par
+}
+\NewDocumentEnvironment{jhunabstracten}{m}{%
+  {\ctexset{chapter/beforeskip=43.33bp}\chapter*{Abstract}}%
+  \vspace{3.12bp}%
+}{%
+  \par\addvspace{40bp}%
+  \textbf{Keywords: }#1\par
+}

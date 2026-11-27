@@ -1,0 +1,34 @@
+% !TeX program = xelatex
+% !BIB program = biber
+\documentclass{jhunthesis}
+
+\input{setup}
+\addbibresource{ref/references.bib}
+
+\begin{document}
+
+% A4 扉页、答辩决议、独创性声明与授权书及各自背面的空白页。
+\jhunpreliminaries
+
+% 摘要至符号说明使用罗马数字页码。
+\frontmatter
+\input{pages/frontmatter/abstracts}
+\tableofcontents
+\input{pages/frontmatter/symbols} % 不需要符号说明时，注释这一行。
+
+% 正文从第 1 页开始，图表、公式及章节自动编号。
+\mainmatter
+\input{pages/chapters/introduction}
+\input{pages/chapters/method}
+\input{pages/chapters/experiments}
+\input{pages/chapters/conclusion}
+
+\printbibliography
+
+% 不需要附录时，同时注释下面两行。
+\appendix
+\input{pages/backmatter/appendix}
+
+\input{pages/backmatter/achievements}
+\input{pages/backmatter/acknowledgements}
+\end{document}

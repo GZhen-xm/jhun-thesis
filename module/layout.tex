@@ -1,0 +1,141 @@
+% Windows 优先使用样例原字体。其他环境缺字库时使用 TeX Live 自带字体。
+\IfFontExistsTF{Times New Roman}
+  {\setmainfont{Times New Roman}}
+  {\setmainfont{TeX Gyre Termes}\ClassWarningNoLine{jhunthesis}{Times New Roman unavailable (using TeX Gyre Termes)}}
+% 目录条目的西文字符跟随条目字体，主西文字体继续用于点引线和页码。
+\let\jhun@tocSong\relax
+\let\jhun@tocHei\relax
+\IfFontExistsTF{SimSun}{%
+  \newfontfamily\jhun@tocSong{SimSun}%
+  \IfFontExistsTF{KaiTi}{%
+    \setCJKmainfont{SimSun}[
+      BoldFont=SimSun,BoldFeatures={FakeBold=2.857},
+      ItalicFont=KaiTi,BoldItalicFont=KaiTi,BoldItalicFeatures={FakeBold=2.857}]
+  }{%
+    \setCJKmainfont{SimSun}[BoldFont=SimSun,BoldFeatures={FakeBold=2.857}]%
+  }%
+}{\ClassWarningNoLine{jhunthesis}{SimSun unavailable (using Fandol Song)}}
+\let\jhun@noteRefLatin\relax
+\IfFontExistsTF{KaiTi}
+  {\setCJKfamilyfont{zhkai}{KaiTi}%
+   \newfontfamily\jhun@noteRefLatin{KaiTi}}
+  {\ClassWarningNoLine{jhunthesis}{KaiTi unavailable (using Fandol Kai)}}
+\IfFontExistsTF{SimHei}
+  {\setCJKfamilyfont{zhhei}{SimHei}[BoldFont=SimHei,BoldFeatures={FakeBold=2.857}]%
+   \newfontfamily\jhun@tocHei{SimHei}}
+  {\ClassWarningNoLine{jhunthesis}{SimHei unavailable (using Fandol Hei)}}
+\renewcommand\songti{\CJKfamily{\CJKrmdefault}}
+\setmathfont{TeX Gyre Termes Math}
+\linespread{1}
+
+\newcommand*\jhun@size[2]{\fontsize{#1bp}{#2bp}\selectfont}
+\renewcommand*\normalsize{%
+  \jhun@size{12}{20}%
+  \setlength\abovedisplayskip{6bp}%
+  \setlength\belowdisplayskip{6bp}%
+  \setlength\abovedisplayshortskip{3bp}%
+  \setlength\belowdisplayshortskip{4bp}%
+}
+\normalsize
+\AtBeginDocument{\normalsize\setlength\parindent{24bp}}
+\setlength\parskip{0pt}
+\raggedbottom
+
+% 摘要开始显示双线页眉。正文重排页码时保持同一页眉样式。
+\newcommand*\jhun@header{%
+  \vbox{%
+    \offinterlineskip
+    \hbox to\headwidth{\hfil
+      \heiti\mdseries\jhun@size{12}{14}江汉大学\jhun@degree 研究生学位论文\hfil}%
+    % 以 Word 的两条线下沿校准间距，保持页眉文字基线。
+    \vskip 2.7bp
+    \hbox to\headwidth{\hskip0.8bp\leaders\hrule height1.8bp\hfill\hskip0.8bp}%
+    \vskip 0.6bp
+    \hbox to\headwidth{\hskip0.8bp\leaders\hrule height0.6bp\hfill\hskip0.8bp}%
+    \kern -0.3bp
+  }%
+}
+\newcommand*\jhun@footer{\normalfont\jhun@size{9}{11}\thepage}
+\fancypagestyle{jhun}{%
+  \fancyhf{}%
+  \fancyhead[C]{\jhun@header}%
+  \fancyfoot[C]{\jhun@footer}%
+  \renewcommand\headrulewidth{0pt}%
+  \renewcommand\footrulewidth{0pt}%
+}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyhead[C]{\jhun@header}%
+  \fancyfoot[C]{\jhun@footer}%
+  \renewcommand\headrulewidth{0pt}%
+  \renewcommand\footrulewidth{0pt}%
+}
+\AddToHook{cmd/frontmatter/after}{\pagenumbering{Roman}\pagestyle{jhun}}
+\AddToHook{cmd/mainmatter/after}{\pagestyle{jhun}}
+
+% 编号前后的空隙按字号设定，避免目录换用黑体后普通空格变宽。
+\newcommand*\jhun@numbergap[1]{\texorpdfstring{\nobreak\hspace{#1em}}{ }}
+
+% 各章及章级项目另起一页。章标题上下各留一行，段前 18、段后 12 磅。
+\ctexset{
+  chapter={
+    name={第\jhun@numbergap{.25},\jhun@numbergap{.25}章},number=\arabic{chapter},aftername=\enspace,
+    format=\centering\heiti\bfseries\jhun@size{15.96}{20},
+    nameformat={},titleformat={},
+    beforeskip=41bp,afterskip=40.3bp,fixskip=true,
+    afterindent=true,hang=false,pagestyle=plain,
+    tocline={\CTEXifname{\CTEXthechapter\enspace}{}#2}
+  },
+  appendix={name={附录\jhun@numbergap{.5},},number=\Alph{chapter}},
+  section={
+    format=\normalfont\songti\jhun@size{14}{20},
+    aftername=\enspace,beforeskip=10bp,afterskip=8bp,afterindent=true
+  },
+  subsection={
+    format=\normalfont\songti\jhun@size{12}{20},
+    aftername=\enspace,beforeskip=10bp,afterskip=8bp,afterindent=true
+  },
+  contentsname={目\texorpdfstring{\quad}{ }录},
+  bibname={参考文献},figurename={图},tablename={表}
+}
+% 附录编号后的间距按 Word 的正文标题和目录条目分别设置。
+\AddToHook{cmd/appendix/after}{%
+  \ctexset{chapter={
+    aftername=\hspace{15.24bp},
+    tocline={\CTEXifname{\CTEXthechapter\texorpdfstring{\hspace{12bp}}{ }}{}#2}
+  }}%
+}
+\setcounter{secnumdepth}{2}
+\setcounter{tocdepth}{2}
+\renewcommand*\tableofcontents{%
+  \chapter*{\contentsname}%
+  \vspace{1bp}%
+  \@starttoc{toc}%
+}
+\renewcommand*\l@chapter[2]{%
+  \addvspace{6bp}%
+  \jhun@tocline{0}{0bp}{0bp}{{\heiti\jhun@tocHei\mdseries #1}}{#2}%
+  \addvspace{6bp}%
+}
+% Word 的目录首行各缩进 1、2 个字符，对应约 10、21 磅。
+\renewcommand*\l@section[2]{%
+  \jhun@tocline{1}{10bp}{24bp}{{\songti\jhun@tocSong\mdseries #1}}{#2}%
+}
+\renewcommand*\l@subsection[2]{%
+  \jhun@tocline{2}{21bp}{36bp}{{\songti\jhun@tocSong\mdseries #1}}{#2}%
+}
+\renewcommand*\@dotsep{0.35}
+\newlength\jhun@tocpagewidth
+\newcommand*\jhun@tocline[5]{%
+  \begingroup
+    \settowidth\jhun@tocpagewidth{\normalfont #5}%
+    \addtolength\jhun@tocpagewidth{4bp}%
+    \let\@pnumwidth\jhun@tocpagewidth
+    \@dottedtocline{#1}{#2}{#3}{#4}{#5}%
+  \endgroup
+}
+\renewcommand*\@tocrmarg{28bp}
+\pdfstringdefDisableCommands{%
+  \def\enspace{ }%
+  \def\jhun@size#1#2{}%
+}
